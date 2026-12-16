@@ -71,7 +71,16 @@ For video support, put FFmpeg beside the executable or on PATH. The source tree 
 
 The optional GPU export test reads a local path from FLOWCLEAN_FIXTURE and writes a new file beside the fixture. To run it, use `cargo test --release --locked local_export -- --ignored`.
 
-For a new release, upload the portable ZIP as **FlowClean-windows-x64.zip** so the download button continues to resolve. A versioned copy can share the same checksum.
+</details>
+
+<details>
+<summary><strong>Publish a Windows release</strong></summary>
+
+1. Open [New release](https://github.com/likheetshetty/FlowClean/releases/new), choose a new version tag such as `v0.2.0` on a commit containing the workflow, and publish it. Pushing a tag alone does not start the build.
+2. Follow the [Windows release workflow](https://github.com/likheetshetty/FlowClean/actions/workflows/windows-release.yml). It tests and builds on Windows x64, bundles a checksum-pinned FFmpeg, then uploads the versioned ZIP, **FlowClean-windows-x64.zip**, FFmpeg source and SHA256SUMS.txt.
+3. Wait for the upload before sharing the release. If GitHub marks the release as latest before the build finishes, the download button can briefly be unavailable. The workflow compares the public download with the built ZIP for the latest release.
+
+**Run workflow** creates a preview artifact without changing releases. To retry a failed upload, rerun the original release job. It replaces only the four generated assets on that same release. Keep release assets mutable while using this post-publication workflow.
 
 </details>
 
