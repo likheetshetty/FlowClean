@@ -1,29 +1,65 @@
-# FlowClean
+<h1 align="center">FlowClean</h1>
 
-A local Windows desktop app for repairing stationary, visible four-point sparkles and Veo wordmarks in photos and short videos you have permission to edit. The interface and media pipeline are written in Rust. A WGSL compute shader runs the repair on the graphics adapter shown in the app. No Python, account or upload is required.
+<p align="center">Remove a corner sparkle or Veo wordmark from a photo or video, entirely on your PC.</p>
 
-## Using FlowClean
+<p align="center">
+  <a href="https://github.com/likheetshetty/FlowClean/releases/latest/download/FlowClean-windows-x64.zip"><img src="docs/images/download.svg" width="360" alt="Download FlowClean for Windows x64"></a>
+</p>
 
-1. Open a photo or video, or drop one file into the window.
-2. Check the green outline. The app compares the edges of several sparkle templates and a Veo template in all four corners. Videos use up to seven frames. Automatic matching can miss faint marks or select bright scenery.
-3. Compare **Original** and **Repaired**. The two detail crops show the affected area. For video, the preview is a sample frame.
-4. Drag a tight rectangle to correct a selection. **Remember this area** keeps one relative rectangle locally. Choose **Use saved** on other files with the same layout. **Auto scan** restores template matching.
-5. Choose **Export**. The copy appears beside the original with a numbered suffix if needed. Use **Show in folder** to locate it.
+<p align="center">
+  Portable ZIP &nbsp;·&nbsp; FFmpeg included &nbsp;·&nbsp; <a href="https://github.com/likheetshetty/FlowClean/releases/latest">Release notes and checksums</a>
+</p>
 
-## Formats and trade-offs
+![FlowClean showing a detected four-point sparkle on a lake illustration, with the original and repaired detail side by side](docs/images/photo.png)
 
-| Input | Output |
+## First export
+
+1. **Extract the ZIP** and open **FlowClean.exe**. Keep **ffmpeg.exe** beside it for video. The Windows build is unsigned.
+2. Drop a file into the window. FlowClean checks all four corners and outlines its best match in green.
+3. Switch between **Original** and **Repaired**. If the outline misses the mark, drag a tight box around it. For a solid logo, try **Fill opaque mark**.
+4. Click **Export photo** or **Export video**. Look for a copy ending in ` - clean` beside your original, or click **Show in folder**.
+
+Working through clips with the same layout? Click **Remember this area** once, then **Use saved** on the next file. FlowClean saves one rectangle relative to the frame size.
+
+## Before and after
+
+These are matching crops from two illustrated test scenes with simulated marks. The right column shows the actual GPU exports. Both used automatic detection.
+
+| Original | Repaired |
+| :--- | :--- |
+| ![Four-point sparkle over reflected trees](docs/images/photo-before.png) | ![The same PNG crop after repair, with some smoothed detail](docs/images/photo-after.png) |
+| ![Veo text over the water in an MP4 frame](docs/images/video-before.png) | ![The same MP4 frame after repair](docs/images/video-after.png) |
+
+The first example shows where the repair softened the reflected trees. FlowClean estimates the opacity of a white mark and reverses the blend. Where the mark hides the scene completely, it fills in pixels from nearby detail.
+
+## Video preview
+
+![FlowClean showing the repaired video frame, the Veo detail comparison and compatible MP4 export settings](docs/images/video.png)
+
+FlowClean samples up to seven frames to locate a stationary mark. The preview shows one frame, and the same selection applies to the whole clip. Moving logos and bright backgrounds can cause misses.
+
+Leave **Lossless archive** off for everyday playback. Some players play only the audio of a lossless export.
+
+| Open | Export |
 | --- | --- |
-| PNG, JPEG, static WebP | 8-bit RGBA PNG |
-| Standard constant-rate 8-bit SDR YUV420p MP4 | H.264 MP4 with copied audio |
+| PNG, JPEG or static WebP | 8-bit RGBA PNG at the original dimensions |
+| Constant-frame-rate, 8-bit SDR MP4 (YUV 4:2:0) | H.264 MP4 with the original audio copied |
 
-The default video setting uses high-quality lossy encoding for player compatibility. The optional lossless profile may play audio without a picture in some players. NVIDIA adapters use NVENC, so the FFmpeg build and driver must support it. Other adapters use libx264 for encoding. Photo metadata, color profiles, orientation tags and video subtitles are not preserved. Avoid variable-rate, rotated, HDR and animated image sources.
+Use a current graphics driver. The app shows which GPU runs the repair. NVIDIA video exports require NVENC. Other adapters use the CPU for video encoding.
 
-Reverse alpha estimates the opacity of a white overlay from nearby pixels. Opaque areas use directional interpolation. Choose **Fill opaque mark** for a solid mark. Fine detail may be lost, especially with static or textured backgrounds. A single selection applies throughout a video. Invisible provenance signals are outside the scope of this tool.
+<details>
+<summary><strong>Format limits and local storage</strong></summary>
 
-## Build on Windows
+The default MP4 export uses high-quality lossy compression. Avoid HDR, variable-frame-rate, rotated and animated image sources. Photo metadata, color profiles, orientation tags and video subtitles are not preserved.
 
-Install stable Rust with the MSVC toolchain and Visual Studio C++ Build Tools. For video, place a compatible FFmpeg executable beside the built app or on PATH. The repository does not bundle FFmpeg or Windows fonts. The Veo text template uses Arial from the Windows Fonts folder when available. Sparkle detection works independently.
+Saved coordinates live in `%LOCALAPPDATA%\FlowClean\area.txt`. Media stays on your computer. FlowClean works on visible marks only. Use it on media you have permission to edit.
+
+</details>
+
+<details>
+<summary><strong>Build from source on Windows</strong></summary>
+
+Install stable Rust with the MSVC toolchain and Visual Studio C++ Build Tools. Run these commands from the repository root.
 
 ~~~powershell
 cargo test --release --locked
@@ -31,8 +67,14 @@ cargo build --release --locked
 .\target\release\flowclean.exe
 ~~~
 
-The ignored local export test accepts a path in FLOWCLEAN_FIXTURE. It writes a new copy beside the chosen fixture and requires a graphics adapter. Saved selection coordinates live in the local application data folder under FlowClean/area.txt.
+For video support, put FFmpeg beside the executable or on PATH. The source tree excludes FFmpeg and Windows fonts. The Veo template uses Arial when available. Sparkle detection works without it.
 
-## License
+The optional GPU export test reads a local path from FLOWCLEAN_FIXTURE and writes a new file beside the fixture. To run it, use `cargo test --release --locked local_export -- --ignored`.
 
-MIT. FFmpeg and other dependencies retain their respective licenses. This independent project is unaffiliated with Google.
+For a new release, upload the portable ZIP as **FlowClean-windows-x64.zip** so the download button continues to resolve. A versioned copy can share the same checksum.
+
+</details>
+
+[MIT license](LICENSE) · [Report an issue](https://github.com/likheetshetty/FlowClean/issues) · [Releases](https://github.com/likheetshetty/FlowClean/releases)
+
+FlowClean is independent of Google. FFmpeg and other dependencies retain their own licenses.
